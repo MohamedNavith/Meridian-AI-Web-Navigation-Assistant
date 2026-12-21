@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "Meridian AI Web Navigation Assistant",
+  "version": "1.0.0",
+  "description": "Ask questions about the open website, find its controls, and follow links with page-grounded guidance.",
+  "minimum_chrome_version": "116",
+  "permissions": ["activeTab", "scripting", "sidePanel"],
+  "host_permissions": ["http://127.0.0.1/*"],
+  "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "action": {
+    "default_title": "Open Meridian",
+    "default_icon": { "16": "icons/16.png", "32": "icons/32.png" }
+  },
+  "background": { "service_worker": "background.js" },
+  "side_panel": { "default_path": "panel.html" }
+}

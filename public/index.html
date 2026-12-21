@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#19251f">
+  <title>Meridian · AI Web Navigation Assistant</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="./" aria-label="Meridian home"><span class="logo" aria-hidden="true">✦</span><span>Meridian<small>Website assistant</small></span></a>
+    <nav class="nav" aria-label="Workspace">
+      <p>WORKSPACE</p>
+      <button class="nav-item active" type="button" data-view="workspace" aria-current="page"><span aria-hidden="true">◇</span> Site assistant</button>
+      <button class="nav-item" type="button" data-view="extension"><span aria-hidden="true">⊞</span> Browser extension <b aria-hidden="true">↗</b></button>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="sidebar-note"><span aria-hidden="true">◎</span><div><strong>Grounded in the page</strong><p>Answers include the website excerpts they come from.</p></div></div>
+      <div class="engine"><i></i><span id="engine">Page search ready</span></div>
+    </div>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <span><span class="top-icon" aria-hidden="true">◇</span> Workspace <span class="divider">/</span> <strong id="breadcrumb">Site assistant</strong></span>
+      <button type="button" class="quiet-button" data-view="extension">Get the extension <span aria-hidden="true">↗</span></button>
+    </header>
+    <div class="container" id="workspace">
+      <section class="hero" aria-labelledby="intro">
+        <div class="hero-copy">
+          <div class="hero-label"><i></i> YOUR GUIDE TO ANY WEBSITE</div>
+          <h1 id="intro">Find your way<br>around the web<span>.</span></h1>
+          <p>Open a website, ask a question, and get directions based on what’s actually on the page.</p>
+        </div>
+        <div class="map-art" aria-hidden="true">
+          <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit orbit-three"></div><div class="orbit orbit-four"></div>
+          <div class="map-axis"></div><div class="map-axis vertical"></div>
+          <div class="route-line route-a"></div><div class="route-line route-b"></div><div class="route-line route-c"></div>
+          <div class="map-point start"></div><div class="map-point turn"></div><div class="map-point end"></div>
+          <div class="compass">✦</div><span class="map-mark top">+</span><span class="map-mark bottom">+</span>
+          <span class="map-mark corner">+</span>
+        </div>
+      </section>
+      <div class="workspace-grid">
+        <section class="card assistant" aria-labelledby="assistant-heading">
+          <div class="card-head"><div class="tile violet" aria-hidden="true">✧</div><div><h2 id="assistant-heading">Site assistant</h2><p>Inspect a page to start asking questions.</p></div></div>
+          <p id="hosted-note" class="hosted-note" hidden>The hosted tool reads public HTML that allows cross-origin access. For other websites, use the browser extension or the local app.</p>
+          <form id="site-form" class="site-form">
+            <label for="site-url">Website URL</label>
+            <div class="input-row"><div class="field"><span aria-hidden="true">⌘</span><input id="site-url" name="url" placeholder="https://example.com" spellcheck="false" autocomplete="url" required></div><button class="primary" id="inspect" type="submit">Inspect site <span aria-hidden="true">→</span></button></div>
+          </form>
+          <div id="site-status" class="notice" role="status" hidden></div>
+          <div class="conversation" id="conversation" aria-live="polite" hidden></div>
+          <div class="ask">
+            <form id="ask-form">
+              <label for="question">Ask about this site</label>
+              <div class="composer"><textarea id="question" name="question" rows="2" maxlength="500" placeholder="Where can I find…?" required disabled></textarea><button id="send" class="send" type="submit" aria-label="Send question" disabled>↑</button></div>
+            </form>
+            <div class="prompt-list" id="prompts"><button type="button">What can I do here?</button><button type="button">Where are the opening hours?</button><button type="button">Find membership details</button></div>
+          </div>
+        </section>
+        <div class="right-column">
+          <section class="card context" aria-labelledby="context-heading">
+            <div class="card-head"><div class="tile green" aria-hidden="true">◎</div><div><h2 id="context-heading">Page context</h2><p>What Meridian can see</p></div></div>
+            <div id="context-body" class="empty"><span class="empty-icon" aria-hidden="true">◎</span><strong>No page inspected yet</strong><p>Page details, headings, and links will appear here.</p></div>
+          </section>
+          <section class="card example" aria-labelledby="example-heading">
+            <span class="example-icon" aria-hidden="true">↳</span>
+            <div><h2 id="example-heading">Try a sample site</h2><p>Explore the Fieldwork Library demo.</p><button id="load-demo" class="text-button" type="button">Load sample <span aria-hidden="true">→</span></button></div>
+          </section>
+        </div>
+      </div>
+      <footer>Meridian <span>·</span> Website answers with sources</footer>
+    </div>
+    <section id="extension-view" class="container extension-view" aria-labelledby="extension-heading" hidden>
+      <div class="card install-card">
+        <div class="tile violet" aria-hidden="true">⊞</div>
+        <h1 id="extension-heading">Meridian in your browser</h1>
+        <p>Use the side panel to ask questions about the open tab, highlight controls, and follow links from a live website.</p>
+        <p><a class="download-link" href="https://mohamednavith.github.io/Meridian-AI-Web-Navigation-Assistant/meridian-extension.zip">Download the Meridian extension (ZIP) ↓</a></p>
+        <ol>
+          <li>Unzip the download and open the extensions page in Chrome or Edge.</li>
+          <li>Enable <strong>Developer mode</strong> and choose <strong>Load unpacked</strong>.</li>
+          <li>Select the extracted <code>extension</code> folder containing <code>manifest.json</code>.</li>
+          <li>Open a website and click the Meridian toolbar icon to give it access to the tab.</li>
+        </ol>
+        <button class="primary" data-view="workspace" type="button">Back to site assistant <span aria-hidden="true">→</span></button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

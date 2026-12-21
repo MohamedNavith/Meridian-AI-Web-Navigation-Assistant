@@ -1,0 +1,37 @@
+:root{color-scheme:light;font:14px/1.48 "Segoe UI",system-ui,sans-serif;color:#213026;background:#f7f8f3}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-width:235px}
+header{background:#19251f;color:#eff7eb;display:flex;align-items:center;gap:11px;padding:14px}
+.logo{background:#d9f491;color:#253b25;width:35px;height:35px;display:grid;place-items:center;border-radius:10px;font-size:27px;line-height:1;flex:none}
+h1{font-size:19px;line-height:1;margin:0;letter-spacing:-.6px}
+header p{color:#bccbb9;font-size:11px;margin:4px 0 0}
+main{padding:13px}
+.context{background:#243d2d;border-radius:11px;padding:14px;color:#f0f7ec}
+.eyebrow{color:#c5deb4;font-size:10px;letter-spacing:1px;font-weight:720}
+h2{font-size:17px;margin:4px 0;line-height:1.25;overflow-wrap:anywhere}
+p{overflow-wrap:anywhere}
+.context p{font-size:12px;margin:4px 0 11px;color:#d6e4d1}
+button{font:inherit;cursor:pointer}
+button:disabled{opacity:.65;cursor:default}
+.primary{background:#d9f491;color:#223620;border:0;border-radius:7px;padding:6px 9px;font-weight:700;font-size:12px}
+.primary span{margin-left:4px}
+.notice{padding:8px 9px;background:#e7f1e3;border-radius:7px;font-size:12px}
+.notice.error{background:#fae9e2;color:#773f35}
+form{margin-top:13px}
+label{display:block;font-weight:700;font-size:12px;margin-bottom:6px}
+.composer{display:flex;align-items:flex-end;gap:6px;background:#fff;border:1px solid #dce4d9;border-radius:8px;padding:7px}
+textarea{min-width:0;width:100%;border:0;background:none;resize:vertical;color:inherit;font:inherit;min-height:52px}
+.send{border:0;border-radius:7px;background:#294835;color:#fff;width:30px;height:30px;flex:none;font-size:19px}
+article{border:1px solid #dce4d9;border-radius:10px;background:#fff;padding:10px;margin-top:11px}
+article h3{font-size:13px;margin:0}
+article p{margin:7px 0;font-size:13px}
+small{color:#506353;display:block;margin-top:5px}
+.result-action{color:#2f5532;border:1px solid #d8e6d2;background:#eff6ea;border-radius:7px;padding:5px 7px;font-size:11px;margin:3px 4px 3px 0;text-align:left}
+details{font-size:12px;color:#42584a;margin-top:8px}
+summary{cursor:pointer;font-weight:700}
+.settings{border-top:1px solid #dde5da;padding-top:9px;margin-top:13px}
+.toggle{display:flex;align-items:center;gap:5px;margin-top:9px}
+a{color:#355d3a}
+button:focus-visible,a:focus-visible,textarea:focus-visible{outline:2px solid #648757;outline-offset:2px}
+ol{padding-left:21px}

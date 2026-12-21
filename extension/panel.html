@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Meridian</title><link rel="stylesheet" href="panel.css"><script type="module" src="panel.js"></script>
+</head>
+<body>
+  <header><span class="logo" aria-hidden="true">✦</span><div><h1>Meridian</h1><p>Website assistant</p></div></header>
+  <main>
+    <section class="context" aria-labelledby="site"><span class="eyebrow">ACTIVE TAB</span><h2 id="site">Connect to a website</h2><p id="site-url">Click Meridian’s toolbar icon on the tab you want to inspect.</p><button class="primary" id="scan" type="button">Inspect current tab <span aria-hidden="true">→</span></button></section>
+    <p class="notice" id="status" role="status" hidden></p>
+    <div id="answers" aria-live="polite"></div>
+    <form id="ask">
+      <label for="query">Ask about this page</label>
+      <div class="composer"><textarea id="query" rows="2" placeholder="Where can I find the return policy?" maxlength="500" required></textarea><button class="send" aria-label="Send question" type="submit">↑</button></div>
+    </form>
+    <details class="settings">
+      <summary>AI settings</summary>
+      <label class="toggle"><input type="checkbox" id="use-ai"> Use the local AI server</label>
+      <p>Off by default. When on, Meridian sends your question and extracted page content to the local server on port 4173. A configured model receives the most relevant excerpts.</p>
+    </details>
+  </main>
+</body>
+</html>
