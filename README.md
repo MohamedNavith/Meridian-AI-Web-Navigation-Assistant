@@ -36,6 +36,8 @@ GitHub Pages runs the workspace in your browser. It can read public HTML when th
 
 Click the toolbar icon on a different tab or website to grant access there. If you cloned the repository, you can load its [extension folder](extension/) directly. Page search in the extension works without the Node server or an API key.
 
+Try **“How many links?”** to count link elements captured on the current page. On sites that load more content as you scroll, inspect the tab again after the new content appears.
+
 ## Run the full workspace locally
 
 Requires Node.js 20.19 or later and npm.

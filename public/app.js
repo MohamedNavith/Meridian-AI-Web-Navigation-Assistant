@@ -63,7 +63,7 @@ function showContext(page, readCount = 1) {
   context.className = 'site-context';
   const title = link(page.title, page.url, 'site-title');
   const address = element('p', new URL(page.url).hostname, 'site-url');
-  const stats = element('p', `${page.count} page elements · ${readCount} ${readCount === 1 ? 'page read' : 'pages read'}`);
+  const stats = element('p', `${page.count} page elements · ${page.linkCount} ${page.linkCount === 1 ? 'link' : 'links'} · ${readCount} ${readCount === 1 ? 'page read' : 'pages read'}`);
   context.replaceChildren(title, address, stats);
 
   for (const [label, entries] of [['Page outline', page.outline], ['Links on this page', page.links]]) {

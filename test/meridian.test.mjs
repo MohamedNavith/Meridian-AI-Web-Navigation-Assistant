@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { snapshotHtml } from '../snapshot.mjs';
-import { createAnswer, relatedLinks, webUrl } from '../extension/engine.js';
+import { createAnswer, relatedLinks, summarizePage, webUrl } from '../extension/engine.js';
 import { publicAddress } from '../server.mjs';
 
 test('extracts heading context and actual links across ordinary HTML layouts', () => {
@@ -32,6 +32,24 @@ test('limits related retrieval to relevant same-site pages', () => {
     <a href="/leave?redirect=somewhere">Opening hours</a><a href="/hours">Opening hours</a>
     <a href="/hours#schedule">Opening hours</a><a href="/logout">Opening hours</a>`, 'https://example.org/');
   assert.deepEqual(relatedLinks('Opening hours', page), ['https://example.org/hours']);
+});
+
+test('answers link counts from the current snapshot without guessing or crawling', () => {
+  const page = snapshotHtml(`<title>Example</title><h1>Site links</h1><p>Read about our website.</p>
+    <a href="/home">Home</a><a href="/home">Return home</a><a hidden href="/hidden">Hidden</a>`,
+  'https://example.org/');
+  for (const query of ['how many links', 'How many hyperlinks are there on this page?', 'Count the links']) {
+    const result = createAnswer(query, [page]);
+    assert.equal(result.answer[0].text, 'I found 2 links in the inspected content on this page.');
+    assert.deepEqual(result.answer[0].cites, [1]);
+    assert.equal(result.evidence[0].source, page.url);
+    assert.deepEqual(result.candidates, []);
+    assert.deepEqual(relatedLinks(query, page), []);
+  }
+  assert.equal(summarizePage(page).linkCount, 2);
+  assert.notEqual(createAnswer('How many links point to YouTube?', [page]).mode, 'Page inspection');
+  const noLinks = snapshotHtml('<h1>About</h1>', 'https://example.org/about');
+  assert.match(createAnswer('How many links?', [noLinks]).answer[0].text, /found 0 links/);
 });
 
 test('rejects private, loopback, and non-navigation destinations', () => {

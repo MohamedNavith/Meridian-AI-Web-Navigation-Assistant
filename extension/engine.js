@@ -16,6 +16,7 @@ const groups = [
 ];
 const navigation = /^(?:please\s+)?(?:take me|open|go to|show me (?:the|where)|navigate|find|where (?:can|do|is|are))\b/i;
 const overview = /\b(?:what (?:can|does|is) (?:i|this|the site)|overview|summarize|walk me through (?:this|the) (?:page|site))\b/i;
+const countLinks = /^(?:please\s+)?(?:(?:tell me\s+)?how many|count(?: the| all)?|(?:what is the\s+)?(?:total\s+)?number of)\s+(?:visible\s+)?(?:hyper)?links?(?:\s+(?:are there|are|do you see|can you see))?(?:\s+(?:on|in)\s+(?:the|this|current)\s+(?:page|tab))?[\s.!?]*$/i;
 
 export function clean(value, max = 400) {
   return typeof value === 'string' ? value.replace(/\s+/g, ' ').trim().slice(0, max) : '';
@@ -66,6 +67,7 @@ export function rank(query, pages) {
 }
 
 export function relatedLinks(query, page) {
+  if (countLinks.test(query.trim())) return [];
   const origin = new URL(page.url).origin;
   const current = new URL(page.url);
   current.hash = '';
@@ -83,14 +85,27 @@ export function relatedLinks(query, page) {
 }
 
 export function summarizePage(page) {
+  const links = page.items.filter(item => item.kind === 'link');
   return {
     title: page.title, url: page.url, count: page.items.length,
     outline: page.items.filter(item => item.kind === 'heading').slice(0, 8),
-    links: page.items.filter(item => item.kind === 'link').slice(0, 12),
+    links: links.slice(0, 12),
+    linkCount: links.length,
   };
 }
 
 export function createAnswer(query, pages) {
+  if (pages[0] && countLinks.test(query.trim())) {
+    const page = summarizePage(pages[0]);
+    const quantity = `${page.linkCount} ${page.linkCount === 1 ? 'link' : 'links'}`;
+    return {
+      answer: [{ text: `I found ${quantity} in the inspected content on this page.`, cites: [1] }],
+      steps: [],
+      evidence: [{ text: `${quantity} among ${page.count} captured page elements.`, page: page.title, source: page.url }],
+      mode: 'Page inspection',
+      candidates: [],
+    };
+  }
   const ranked = rank(query, pages);
   const isOverview = overview.test(query);
   const facts = ranked.filter(item => item.kind === 'text' && (isOverview || item.score >= 2.5));

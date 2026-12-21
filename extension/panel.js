@@ -1,4 +1,4 @@
-import { createAnswer } from './engine.js';
+import { createAnswer, summarizePage } from './engine.js';
 import { captureLive, performLive } from './live.js';
 
 const byId = id => document.getElementById(id);
@@ -50,7 +50,8 @@ async function scan() {
   if (pageAddress !== snapshot.url) answers.replaceChildren();
   pageAddress = snapshot.url;
   byId('site').textContent = snapshot.title;
-  byId('site-url').textContent = `${new URL(snapshot.url).hostname} · ${snapshot.items.length} readable elements`;
+  const { count, linkCount } = summarizePage(snapshot);
+  byId('site-url').textContent = `${new URL(snapshot.url).hostname} · ${count} readable elements · ${linkCount} ${linkCount === 1 ? 'link' : 'links'}`;
   return { snapshot, tabId: tab.id, documentId: result.documentId };
 }
 
@@ -121,7 +122,7 @@ function render(query, result, context) {
 
 async function ask(query, context) {
   const local = createAnswer(query, [context.snapshot]);
-  if (!byId('use-ai').checked) return local;
+  if (!byId('use-ai').checked || local.mode === 'Page inspection') return local;
   try {
     const response = await fetch(localServer, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
