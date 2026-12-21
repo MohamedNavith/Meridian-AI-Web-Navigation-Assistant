@@ -16,7 +16,7 @@ const groups = [
 ];
 const navigation = /^(?:please\s+)?(?:take me|open|go to|show me (?:the|where)|navigate|find|where (?:can|do|is|are))\b/i;
 const overview = /\b(?:what (?:can|does|is) (?:i|this|the site)|overview|summarize|walk me through (?:this|the) (?:page|site))\b/i;
-const countLinks = /^(?:please\s+)?(?:(?:tell me\s+)?how many|count(?: the| all)?|(?:what is the\s+)?(?:total\s+)?number of)\s+(?:visible\s+)?(?:hyper)?links?(?:\s+(?:are there|are|do you see|can you see))?(?:\s+(?:on|in)\s+(?:the|this|current)\s+(?:page|tab))?[\s.!?]*$/i;
+const countLinks = /^(?:please )?(?:(?:tell me )?how many|count(?: the| all)?|(?:what is the )?(?:total )?number of) (?:visible )?(?:hyper)?links?(?:(?: (?:are there|are|do you see|can you see))?(?: (?:on|in) (?:it|(?:the |this )?(?:current )?(?:page|tab)))?| does (?:it|this (?:page|tab)) have)[.!?]*$/i;
 
 export function clean(value, max = 400) {
   return typeof value === 'string' ? value.replace(/\s+/g, ' ').trim().slice(0, max) : '';
@@ -67,7 +67,7 @@ export function rank(query, pages) {
 }
 
 export function relatedLinks(query, page) {
-  if (countLinks.test(query.trim())) return [];
+  if (countLinks.test(clean(query))) return [];
   const origin = new URL(page.url).origin;
   const current = new URL(page.url);
   current.hash = '';
@@ -95,7 +95,7 @@ export function summarizePage(page) {
 }
 
 export function createAnswer(query, pages) {
-  if (pages[0] && countLinks.test(query.trim())) {
+  if (pages[0] && countLinks.test(clean(query))) {
     const page = summarizePage(pages[0]);
     const quantity = `${page.linkCount} ${page.linkCount === 1 ? 'link' : 'links'}`;
     return {

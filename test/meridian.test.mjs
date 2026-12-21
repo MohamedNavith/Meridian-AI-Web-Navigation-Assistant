@@ -38,7 +38,10 @@ test('answers link counts from the current snapshot without guessing or crawling
   const page = snapshotHtml(`<title>Example</title><h1>Site links</h1><p>Read about our website.</p>
     <a href="/home">Home</a><a href="/home">Return home</a><a hidden href="/hidden">Hidden</a>`,
   'https://example.org/');
-  for (const query of ['how many links', 'How many hyperlinks are there on this page?', 'Count the links']) {
+  for (const query of [
+    'how many links', 'how many links in it', 'How many links are in it?',
+    'How many hyperlinks are there on this page?', 'How many links does it have?', 'Count the links',
+  ]) {
     const result = createAnswer(query, [page]);
     assert.equal(result.answer[0].text, 'I found 2 links in the inspected content on this page.');
     assert.deepEqual(result.answer[0].cites, [1]);
