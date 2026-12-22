@@ -1,4 +1,5 @@
 import { webUrl } from './engine.js';
+import { mountSavedSources } from './saved.js';
 
 const byId = id => document.getElementById(id);
 const siteForm = byId('site-form');
@@ -9,8 +10,10 @@ const conversation = byId('conversation');
 const status = byId('site-status');
 const context = byId('context-body');
 const prompts = byId('prompts');
+const makeSaveButton = mountSavedSources(byId('saved-sources'));
 const hosted = document.documentElement.dataset.mode === 'hosted';
 let current = '';
+let previousTopic = '';
 let busy = false;
 let exchangeCount = 0;
 
@@ -89,6 +92,7 @@ async function inspect(demo = false) {
   try {
     const page = await request('/api/inspect', { url: address, demo });
     current = page.url;
+    previousTopic = '';
     urlInput.value = page.url;
     showContext(page);
     conversation.replaceChildren();
@@ -109,6 +113,7 @@ function showAnswer(query, result) {
   const answer = element('div', '', 'answer');
   const sources = element('details', '', 'sources');
   exchange.append(element('h3', query, 'query'));
+  if (result.contextTopic) exchange.append(element('p', 'Follow-up to your previous topic'));
   for (const item of result.answer) {
     const line = element('p', item.text);
     for (const cite of item.cites) {
@@ -137,6 +142,8 @@ function showAnswer(query, result) {
       const source = element('li');
       source.id = `source-${number}-${index + 1}`;
       source.append(link(entry.page, entry.source), element('p', entry.text));
+      const save = makeSaveButton(entry);
+      if (save) source.append(save);
       list.append(source);
     });
     sources.append(list);
@@ -161,7 +168,8 @@ askForm.addEventListener('submit', async event => {
   setBusy(true);
   notice('Looking for relevant information…');
   try {
-    const result = await request('/api/ask', { url: current, query });
+    const result = await request('/api/ask', { url: current, query, previousTopic });
+    if (result.mode !== 'Page inspection') previousTopic = result.topic || '';
     showContext(result.pages[0], result.pages.length);
     showAnswer(query, result);
     question.value = '';

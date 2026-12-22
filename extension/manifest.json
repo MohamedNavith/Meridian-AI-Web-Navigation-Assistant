@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Meridian AI Web Navigation Assistant",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "description": "Ask questions about the open website, find its controls, and follow links with page-grounded guidance.",
   "minimum_chrome_version": "116",
   "permissions": ["activeTab", "scripting", "sidePanel"],

@@ -55,8 +55,9 @@ export async function readHosted(path, data) {
   if (path === '/api/inspect') return summarizePage(page);
   const query = clean(data.query, 500);
   if (!query) throw new Error('Enter a question about the website.');
-  const found = await Promise.allSettled(relatedLinks(query, page).map(readPage));
+  const previousTopic = clean(data.previousTopic, 140);
+  const found = await Promise.allSettled(relatedLinks(query, page, previousTopic).map(readPage));
   const pages = [page, ...found.filter(result => result.status === 'fulfilled').map(result => result.value)];
-  const { candidates, ...answer } = createAnswer(query, pages);
+  const { candidates, ...answer } = createAnswer(query, pages, previousTopic);
   return { ...answer, pages: pages.map(summarizePage) };
 }

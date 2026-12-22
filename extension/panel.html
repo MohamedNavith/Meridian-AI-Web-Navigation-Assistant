@@ -8,6 +8,12 @@
   <header><span class="logo" aria-hidden="true">✦</span><div><h1>Meridian</h1><p>Website assistant</p></div></header>
   <main>
     <section class="context" aria-labelledby="site"><span class="eyebrow">ACTIVE TAB</span><h2 id="site">Connect to a website</h2><p id="site-url">Click Meridian’s toolbar icon on the tab you want to inspect.</p><button class="primary" id="scan" type="button">Inspect current tab <span aria-hidden="true">→</span></button></section>
+    <details class="saved-panel" id="saved-sources">
+      <summary>Saved sources</summary>
+      <p class="saved-empty">Save an excerpt from an answer to revisit it here.</p>
+      <ul></ul>
+      <p class="saved-status" role="status"></p>
+    </details>
     <p class="notice" id="status" role="status" hidden></p>
     <div id="answers" aria-live="polite"></div>
     <form id="ask">
@@ -17,7 +23,7 @@
     <details class="settings">
       <summary>AI settings</summary>
       <label class="toggle"><input type="checkbox" id="use-ai"> Use the local AI server</label>
-      <p>Off by default. When on, Meridian sends your question and extracted page content to the local server on port 4173. A configured model receives the most relevant excerpts.</p>
+      <p>When enabled, Meridian sends your question, relevant follow-up context, and extracted page content to the local server on port 4173. A configured model receives the most relevant excerpts.</p>
     </details>
   </main>
 </body>

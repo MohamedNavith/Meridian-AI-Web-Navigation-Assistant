@@ -14,6 +14,7 @@ await Promise.all([
   cp(new URL('public/style.css', project), new URL('style.css', output)),
   cp(new URL('public/app.js', project), new URL('app.js', output)),
   cp(new URL('extension/engine.js', project), new URL('engine.js', output)),
+  cp(new URL('extension/saved.js', project), new URL('saved.js', output)),
 ]);
 
 for (const [source, destination] of [

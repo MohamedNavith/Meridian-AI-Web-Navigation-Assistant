@@ -55,6 +55,50 @@ test('answers link counts from the current snapshot without guessing or crawling
   assert.match(createAnswer('How many links?', [noLinks]).answer[0].text, /found 0 links/);
 });
 
+test('resolves paraphrased timing questions and follows up with the previous topic', () => {
+  const home = snapshotHtml('<nav><a href="/visit">Visiting and Opening Hours</a><a href="/loans">Borrowing</a></nav>',
+    'https://library.example/');
+  const visit = snapshotHtml('<h1>Opening hours</h1><p>We open from 10 am to 4 pm on Saturday. It is closed on Sunday.</p>',
+    'https://library.example/visit');
+  const query = 'When can I stop by?';
+  assert.deepEqual(relatedLinks(query, home), [visit.url]);
+  const first = createAnswer(query, [home, visit]);
+  assert.match(first.answer[0].text, /10 am to 4 pm/);
+  const followUp = 'What about Saturday?';
+  assert.deepEqual(relatedLinks(followUp, home, first.topic), [visit.url]);
+  const next = createAnswer(followUp, [home, visit], first.topic);
+  assert.equal(next.contextTopic, first.topic);
+  assert.equal(next.answer[0].text, 'We open from 10 am to 4 pm on Saturday.');
+  assert.equal(next.evidence[0].source, visit.url);
+  assert.equal(createAnswer('Find borrowing', [home], first.topic).contextTopic, undefined);
+});
+
+test('ranks a definition ahead of related mentions and favors a verified action for lookup', () => {
+  const page = snapshotHtml(`<nav><a href="/arpa">.ARPA domain registry</a><a href="#create">Creating virtual environments</a></nav>
+    <main><h1>Virtual environments</h1><p>A virtual environment is an isolated directory containing an installation and packages.</p>
+    <h2>Creating virtual environments</h2><p>The module used to create and manage virtual environments is called venv.</p></main>`,
+  'https://docs.example/venv');
+  const definition = createAnswer('What is a virtual environment?', [page]);
+  assert.match(definition.answer[0].text, /isolated directory/);
+  assert.deepEqual(definition.steps, []);
+  const lookup = createAnswer('Find Creating virtual environments', [page]);
+  assert.equal(lookup.steps[0].url, 'https://docs.example/venv#create');
+  assert.match(lookup.answer[0].text, /Creating virtual environments/);
+  assert.deepEqual(lookup.candidates, []);
+  const unrelated = createAnswer('What is a domain name used for?', [page]);
+  assert.deepEqual(unrelated.steps, []);
+});
+
+test('uses duration evidence for a paraphrased loan question', () => {
+  const home = snapshotHtml('<a href="/borrow">Borrowing and returns</a><p>Members can renew loans at the desk.</p>', 'https://library.example/');
+  const loans = snapshotHtml('<h1>Loan periods</h1><p>Books can be borrowed for 21 days.</p>', 'https://library.example/borrow');
+  const query = 'How long can I keep a book?';
+  assert.deepEqual(relatedLinks(query, home), [loans.url]);
+  const result = createAnswer(query, [home, loans]);
+  assert.match(result.answer[0].text, /21 days/);
+  assert.equal(result.steps[0].url, loans.url);
+});
+
 test('rejects private, loopback, and non-navigation destinations', () => {
   for (const address of ['127.0.0.1', '169.254.169.254', '10.0.0.1', '192.168.0.1', '100.64.0.1', '::1', '::ffff:127.0.0.1', 'fd00::1']) {
     assert.equal(publicAddress(address), false, address);

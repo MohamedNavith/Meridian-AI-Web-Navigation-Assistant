@@ -35,3 +35,10 @@ summary{cursor:pointer;font-weight:700}
 a{color:#355d3a}
 button:focus-visible,a:focus-visible,textarea:focus-visible{outline:2px solid #648757;outline-offset:2px}
 ol{padding-left:21px}
+.saved-panel{border:1px solid #dce4d9;background:#fff;border-radius:8px;padding:8px 10px}
+.saved-panel p{margin:5px 0}
+.saved-panel ul{list-style:none;margin:0;padding:0}
+.saved-panel li{border-top:1px solid #dde5da;margin-top:8px;padding-top:7px;overflow-wrap:anywhere}
+.saved-panel .saved-status:empty{display:none}
+.save-source{background:#f0f6eb;color:#315532;border:1px solid #d8e6d2;border-radius:7px;font-size:11px;padding:4px 7px;margin-top:5px;display:block}
+.save-source:hover{background:#e7f0df}

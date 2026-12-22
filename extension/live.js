@@ -4,8 +4,10 @@ export function captureLive() {
   const control = 'button,[role=button],[role=tab],input[type=button],input[type=submit],summary,label';
   const text = 'p,li,dt,dd,td,blockquote,article,div,span';
   const skip = 'script,style,template,noscript,svg,[hidden],[inert],[aria-hidden=true],input:not([type=button],[type=submit]),textarea,select,[contenteditable],[role=textbox]';
-  const landmark = 'nav,header,footer,main,aside,[role=navigation],[role=main]';
+  const landmark = 'nav,header,footer,main,aside,[role=navigation],[role=main],[role=banner],[role=contentinfo]';
   const sectionNames = { NAV: 'Navigation', HEADER: 'Header', FOOTER: 'Footer', MAIN: 'Main content', ASIDE: 'Sidebar' };
+  const regions = { NAV: 'navigation', HEADER: 'header', FOOTER: 'footer', MAIN: 'main', ASIDE: 'sidebar' };
+  const landmarkRoles = { navigation: 'navigation', main: 'main', banner: 'header', contentinfo: 'footer' };
   const sections = new WeakMap();
   const items = [];
   const targets = new Map();
@@ -45,9 +47,10 @@ export function captureLive() {
     const content = label(node);
     if (!content || (kind === 'text' && content.length < 16)) continue;
     const id = String(items.length + 1);
-    items.push({ id, kind, text: content, section, ...(url ? { url } : {}) });
+    const regionType = landmarkRoles[region.getAttribute('role')] || regions[region.tagName] || '';
+    items.push({ id, kind, text: content, section, region: regionType, ...(url ? { url } : {}) });
     if (kind === 'heading') sections.set(region, content);
-    if (kind === 'link' || kind === 'control') targets.set(id, { node, kind, url, content });
+    if (kind !== 'text') targets.set(id, { node, kind, url, content });
   }
   const captures = globalThis.__meridianCaptures ??= new Map();
   captures.set(key, { targets, url: location.href, label });

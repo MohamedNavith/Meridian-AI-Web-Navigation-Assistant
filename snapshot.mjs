@@ -4,6 +4,11 @@ import { clean, webUrl } from './extension/engine.js';
 const excluded = new Set(['script', 'style', 'template', 'noscript', 'svg', 'dialog']);
 const headings = /^h[1-6]$/;
 const attrs = node => Object.fromEntries((node.attrs || []).map(({ name, value }) => [name, value]));
+const regions = new Map([
+  ['nav', ['navigation', 'Navigation']], ['footer', ['footer', 'Footer']],
+  ['header', ['header', 'Header']], ['aside', ['sidebar', 'Sidebar']], ['main', ['main', 'Main content']],
+]);
+const landmarkRoles = new Map([['navigation', 'nav'], ['contentinfo', 'footer'], ['banner', 'header'], ['main', 'main']]);
 
 function hidden(node) {
   const attr = attrs(node);
@@ -33,8 +38,9 @@ export function snapshotHtml(html, url) {
     if (hidden(node) || items.length >= 420) return;
     const tag = node.tagName;
     const attr = attrs(node);
-    if (tag === 'nav' || tag === 'footer' || tag === 'header' || tag === 'aside' || tag === 'main') {
-      context = { section: attr['aria-label'] || ({ nav: 'Navigation', footer: 'Footer', header: 'Header', aside: 'Sidebar', main: 'Main content' })[tag] };
+    const landmark = regions.get(landmarkRoles.get(attr.role) || tag);
+    if (landmark) {
+      context = { section: attr['aria-label'] || landmark[1], region: landmark[0] };
     }
 
     let kind;
@@ -49,7 +55,10 @@ export function snapshotHtml(html, url) {
     if (kind) {
       const text = clean(attr['aria-label'] || nodeText(node));
       if (text && (kind !== 'text' || text.length > 15)) {
-        items.push({ id: String(items.length + 1), kind, text, section: clean(context.section, 100), ...(target ? { url: target } : {}) });
+        items.push({
+          id: String(items.length + 1), kind, text, section: clean(context.section, 100),
+          region: context.region || '', ...(target ? { url: target } : {}),
+        });
         if (kind === 'heading') context.section = text;
       }
     }

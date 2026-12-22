@@ -1,13 +1,17 @@
 import { createAnswer, summarizePage } from './engine.js';
 import { captureLive, performLive } from './live.js';
+import { mountSavedSources } from './saved.js';
 
 const byId = id => document.getElementById(id);
 const status = byId('status');
 const answers = byId('answers');
 const input = byId('query');
+const makeSaveButton = mountSavedSources(byId('saved-sources'));
 const localServer = 'http://127.0.0.1:4173/api/live';
 let activeTabId;
 let pageAddress;
+let pageOrigin;
+let previousTopic = '';
 let generation = 0;
 let busy = false;
 
@@ -23,9 +27,13 @@ function setBusy(value) {
   byId('ask').querySelector('button').disabled = value;
 }
 
-function invalidate() {
+function invalidate(changedTab = false) {
   generation++;
   pageAddress = undefined;
+  if (changedTab) {
+    pageOrigin = undefined;
+    previousTopic = '';
+  }
   answers.replaceChildren();
   byId('site').textContent = 'Connect to this page';
   byId('site-url').textContent = 'Inspect the current tab to refresh page context.';
@@ -48,10 +56,13 @@ async function scan() {
   if (!snapshot?.items.length) throw new Error('No readable content was found in the main page.');
   if ((await getTab())?.id !== tab.id) throw new Error('The active tab changed. Inspect it again.');
   if (pageAddress !== snapshot.url) answers.replaceChildren();
+  const address = new URL(snapshot.url);
+  if (address.origin !== pageOrigin) previousTopic = '';
+  pageOrigin = address.origin;
   pageAddress = snapshot.url;
   byId('site').textContent = snapshot.title;
   const { count, linkCount } = summarizePage(snapshot);
-  byId('site-url').textContent = `${new URL(snapshot.url).hostname} · ${count} readable elements · ${linkCount} ${linkCount === 1 ? 'link' : 'links'}`;
+  byId('site-url').textContent = `${address.hostname} · ${count} readable elements · ${linkCount} ${linkCount === 1 ? 'link' : 'links'}`;
   return { snapshot, tabId: tab.id, documentId: result.documentId };
 }
 
@@ -81,6 +92,7 @@ async function runAction(context, step, open) {
 function render(query, result, context) {
   const article = node('article');
   article.append(node('h3', query));
+  if (result.contextTopic) article.append(node('small', 'Follow-up to your previous topic'));
   const sources = node('details');
   const referencePrefix = `ref-${context.snapshot.key}`;
   for (const item of result.answer) {
@@ -112,6 +124,8 @@ function render(query, result, context) {
       const row = node('li', entry.text);
       row.id = `${referencePrefix}-${index + 1}`;
       if (entry.section) row.append(node('small', entry.section));
+      const save = makeSaveButton(entry);
+      if (save) row.append(save);
       list.append(row);
     });
     sources.append(node('summary', `Page evidence (${result.evidence.length}) · ${result.mode}`), list);
@@ -121,12 +135,12 @@ function render(query, result, context) {
 }
 
 async function ask(query, context) {
-  const local = createAnswer(query, [context.snapshot]);
-  if (!byId('use-ai').checked || local.mode === 'Page inspection') return local;
+  const local = createAnswer(query, [context.snapshot], previousTopic);
+  if (!byId('use-ai').checked || !local.candidates.length) return local;
   try {
     const response = await fetch(localServer, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ query, snapshot: context.snapshot }),
+      body: JSON.stringify({ query, previousTopic, snapshot: context.snapshot }),
       signal: AbortSignal.timeout(14000),
     });
     if (!response.ok) throw new Error();
@@ -163,6 +177,7 @@ byId('ask').addEventListener('submit', async event => {
     notice();
     const result = await ask(query, context);
     if (revision !== generation) return;
+    if (result.mode !== 'Page inspection') previousTopic = result.topic || '';
     render(query, result, context);
     input.value = '';
   } catch (error) {
@@ -174,7 +189,7 @@ const panelWindow = await chrome.windows.getCurrent();
 chrome.tabs.onActivated.addListener(info => {
   if (info.windowId === panelWindow.id && info.tabId !== activeTabId) {
     activeTabId = info.tabId;
-    invalidate();
+    invalidate(true);
   }
 });
 chrome.tabs.onUpdated.addListener((tabId, change) => {
